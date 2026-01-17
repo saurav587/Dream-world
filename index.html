@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Doraemon & Nobita World</title>
+    <script src="https://cdn.jsdelivr.net/npm/peerjs@1.4.7/dist/peerjs.min.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; touch-action: manipulation; }
+        body { font-family: 'Comic Sans MS', cursive, sans-serif; height: 100vh; background: #81d4fa; overflow: hidden; }
+        
+        /* HOME PAGE */
+        #home-page { height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; }
+        .dora-img { width: 140px; height: 140px; border-radius: 50%; border: 4px solid white; margin-bottom: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); object-fit: cover; }
+        
+        .any-door-img { width: 120px; height: auto; cursor: pointer; transition: 0.3s; margin: 10px 0; border-radius: 10px; -webkit-tap-highlight-color: transparent; }
+        .any-door-img:active { transform: scale(0.9); }
+        
+        .home-games { display: flex; flex-direction: column; gap: 12px; margin-top: 15px; width: 100%; align-items: center; }
+        .g-btn { background: #ffeb3b; padding: 12px 25px; border-radius: 30px; text-decoration: none; color: #333; font-weight: bold; border: 3px solid #fbc02d; font-size: 15px; width: 200px; box-shadow: 0 4px #c4a000; display: block; text-align: center; }
+
+        /* WORLD PAGE */
+        #world-page { display: none; height: 100vh; flex-direction: column; background: #fff0f3; }
+        .header { background: #f06292; color: white; padding: 10px; display: flex; align-items: center; justify-content: center; gap: 10px; flex-shrink: 0; }
+        .header img { width: 40px; height: 40px; border-radius: 50%; border: 2px solid white; object-fit: cover; }
+        
+        #theater { background: black; width: 100%; height: 210px; position: relative; flex-shrink: 0; }
+        video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+        .fs-btn { position: absolute; bottom: 10px; right: 10px; background: rgba(0,0,0,0.6); color: white; border: 1px solid white; padding: 5px 10px; border-radius: 5px; font-size: 11px; z-index: 10; }
+
+        .conn-box { background: white; padding: 10px; text-align: center; border-bottom: 1px solid #ddd; flex-shrink: 0; }
+        .apps-bar { display: flex; gap: 10px; padding: 10px; overflow-x: auto; background: white; border-bottom: 1px solid #ddd; flex-shrink: 0; }
+        .app-link { background: #fce4ec; padding: 8px 15px; border-radius: 20px; text-decoration: none; color: #d81b60; font-size: 11px; font-weight: bold; white-space: nowrap; border: 1px solid #f8bbd0; }
+
+        #chat { flex-grow: 1; overflow-y: auto; padding: 15px; background: #e5ddd5; display: flex; flex-direction: column; gap: 8px; }
+        .bubble { padding: 8px 12px; border-radius: 12px; max-width: 80%; font-size: 14px; word-wrap: break-word; }
+        .me { align-self: flex-end; background: #dcf8c6; border-bottom-right-radius: 2px; }
+        .you { align-self: flex-start; background: white; border-bottom-left-radius: 2px; }
+        .tag { font-size: 10px; font-weight: bold; display: block; margin-bottom: 2px; }
+
+        .footer { padding: 10px; background: white; display: flex; gap: 10px; flex-shrink: 0; }
+        #msgInp { flex-grow: 1; padding: 12px; border-radius: 25px; border: 1px solid #ccc; outline: none; font-size: 16px; /* Prevents auto-zoom on iOS */ }
+        .send-btn { background: #075e54; color: white; border: none; border-radius: 50%; width: 45px; height: 45px; font-size: 20px; display: flex; align-items: center; justify-content: center; }
+    </style>
+</head>
+<body>
+
+    <div id="home-page">
+        <img src="dora-token.png.jpg" class="dora-img" onerror="this.src='https://i.pinimg.com/736x/f1/ad/73/f1ad734007b8a531e073d360f08e4042.jpg'">
+        <h2 style="color: white; text-shadow: 2px 2px #0288d1;">Doraemon World</h2>
+        
+        <div onclick="openWorld()">
+            <img src="any.img.jpeg" class="any-door-img" alt="Anywhere Door" onerror="this.src='https://img.icons8.com/color/144/anywhere-door.png'">
+            <p style="font-weight: bold; color: white; cursor: pointer;">Open Anywhere Door 🚪</p>
+        </div>
+
+        <div class="home-games">
+            <a href="https://www.ludoking.com" target="_blank" class="g-btn">🎲 Ludo King</a>
+            <a href="https://www.poki.com" target="_blank" class="g-btn">🎮 Online Games</a>
+        </div>
+    </div>
+
+    <div id="world-page">
+        <div class="header">
+            <img src="ms.img.jpg" onerror="this.src='https://i.pinimg.com/originals/94/f9/5d/94f95d51920803870624d6d6f51f4961.jpg'">
+            <b>Nobita ❤️ Shizuka World</b>
+        </div>
+
+        <div class="conn-box">
+            <div style="font-size: 13px; color: #f06292; font-weight: bold;">ID: <span id="myIdDisplay">Connecting...</span></div>
+            <div style="margin-top:8px; display:flex; justify-content:center; gap:5px;">
+                <input type="text" id="targetId" placeholder="Dost ID..." style="width:110px; padding:8px; border-radius:10px; border:1px solid #ccc;">
+                <button onclick="connectNow()" style="background:#25d366; color:white; border:none; padding:8px 12px; border-radius:10px; font-weight:bold;">Connect</button>
+                <button onclick="goLive()" style="background:#0084ff; color:white; border:none; padding:8px 12px; border-radius:10px; font-weight:bold;">Live</button>
+            </div>
+        </div>
+
+        <div id="theater">
+            <video id="remoteVid" autoplay playsinline webkit-playsinline></video>
+            <button class="fs-btn" onclick="toggleFull()">Full Screen 📺</button>
+        </div>
+
+        <div class="apps-bar">
+            <a href="https://www.youtube.com" target="_blank" class="app-link">📺 YouTube</a>
+            <a href="https://www.hotstar.com" target="_blank" class="app-link">🎬 Hotstar</a>
+            <a href="https://www.primevideo.com" target="_blank" class="app-link">💙 Prime</a>
+            <a href="https://www.mxplayer.in" target="_blank" class="app-link">📽️ MX Player</a>
+        </div>
+
+        <div id="chat"></div>
+
+        <div class="footer">
+            <input type="text" id="msgInp" placeholder="Likhona...">
+            <button onclick="sendNow()" class="send-btn">➤</button>
+        </div>
+    </div>
+
+    <script>
+        // Use Google's STUN server for better mobile connectivity
+        var peer = new Peer(undefined, {
+            config: { 'iceServers': [{ 'urls': 'stun:stun.l.google.com:19302' }] }
+        });
+        
+        var conn = null;
+
+        peer.on('open', (id) => { 
+            document.getElementById('myIdDisplay').innerText = id; 
+        });
+
+        // Receiving connection
+        peer.on('connection', (c) => {
+            conn = c;
+            setupChat();
+            alert("Dost Connect Ho Gaya! ❤️");
+        });
+
+        // Receiving call (video)
+        peer.on('call', (call) => {
+            call.answer(); 
+            call.on('stream', (s) => { 
+                const vid = document.getElementById('remoteVid');
+                vid.srcObject = s;
+                vid.play(); 
+            });
+        });
+
+        function setupChat() {
+            conn.on('data', (d) => addChat(d, 'you'));
+            conn.on('close', () => { alert("Connection lost!"); });
+        }
+
+        function openWorld() {
+            document.getElementById('home-page').style.display = 'none';
+            document.getElementById('world-page').style.display = 'flex';
+        }
+
+        function connectNow() {
+            var id = document.getElementById('targetId').value;
+            if(!id) return alert("ID dalo!");
+            
+            conn = peer.connect(id);
+            conn.on('open', () => {
+                setupChat();
+                alert("Connected! 💖");
+            });
+        }
+
+        async function goLive() {
+            var id = document.getElementById('targetId').value;
+            if(!id && (!conn || !conn.open)) return alert("Pehle Connect karein!");
+
+            try {
+                let stream;
+                // Check if browser supports screen sharing (Mostly Desktop)
+                if (navigator.mediaDevices.getDisplayMedia) {
+                    try {
+                        stream = await navigator.mediaDevices.getDisplayMedia({video: true, audio: true});
+                    } catch(e) {
+                        // Fallback to Camera for Mobile
+                        stream = await navigator.mediaDevices.getUserMedia({video: true, audio: true});
+                    }
+                } else {
+                    // Mobile direct camera
+                    stream = await navigator.mediaDevices.getUserMedia({video: true, audio: true});
+                }
+                
+                document.getElementById('remoteVid').srcObject = stream;
+                peer.call(id || conn.peer, stream);
+            } catch(e) { 
+                alert("Camera/Screen access nahi mila."); 
+            }
+        }
+
+        function sendNow() {
+            var m = document.getElementById('msgInp').value;
+            if(m && conn && conn.open) {
+                conn.send(m);
+                addChat(m, 'me');
+                document.getElementById('msgInp').value = "";
+            } else { 
+                alert("Pehle 'Connect' button daba kar dosti karein!"); 
+            }
+        }
+
+        function addChat(t, type) {
+            var b = document.getElementById('chat');
+            var d = document.createElement('div');
+            var n = (type === 'me') ? 'Me 😺' : 'You 💖';
+            d.className = 'bubble ' + type;
+            d.innerHTML = '<span class="tag">'+n+'</span>' + t;
+            b.appendChild(d);
+            b.scrollTop = b.scrollHeight;
+        }
+
+        function toggleFull() {
+            var v = document.getElementById('remoteVid');
+            if (v.requestFullscreen) v.requestFullscreen();
+            else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen(); // For Safari/iOS
+            else if (v.msRequestFullscreen) v.msRequestFullscreen();
+        }
+    </script>
+</body>
+</html>
